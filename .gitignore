@@ -75,3 +75,5 @@ tests/local/
 .env/config.ini
 
 *.epr
+data/
+0LEEME.txt
