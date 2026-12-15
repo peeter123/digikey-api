@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-15
+
+### Changed
+- **License: Apache-2.0** instead of GPL-3.0-only. Applications can use the library without taking on copyleft
+  terms. Releases up to and including 2.0.0 stay under GPL-3.0-only.
+- The README notes that DigiKey's sandbox currently refuses client credentials; use the authorization code flow
+  there.
+
 ## [2.0.0] - 2026-12-15
 
 A rewrite on DigiKey's v4 APIs. See "Migrating from 1.x" in the README. If you need the v3 APIs,

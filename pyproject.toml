@@ -7,7 +7,7 @@ name = "digikey-api"
 dynamic = ["version"]
 description = "Python client for the DigiKey v4 APIs (ProductSearch, OrderStatus)"
 readme = "README.md"
-license = "GPL-3.0-only"
+license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Peter Oostewechel", email = "peter_oostewechel@hotmail.com" }]
 requires-python = ">=3.10"
