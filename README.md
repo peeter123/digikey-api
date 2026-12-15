@@ -191,3 +191,7 @@ of breaking changes is in the [CHANGELOG](CHANGELOG.md#200---unreleased).
 Bug reports and PRs are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to
 [@hurricaneJoef](https://github.com/hurricaneJoef) and [@flaviut](https://github.com/flaviut), whose v4
 work in #51 and #54 paved the way for 2.0.
+
+# License
+
+Apache-2.0, see [LICENSE](LICENSE). Releases up to and including 2.0.0 were published under GPL-3.0-only.
