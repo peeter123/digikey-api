@@ -10,11 +10,11 @@ repository, so a spec change is a reviewable diff and new endpoints and fields a
 ### Requirement: Committed specs are the source
 `openapi/specs/<name>.json` SHALL hold the spec of each API in `APIS` of `openapi/generate.py` (`productsearch`
 and `orderstatus`), stored as JSON with two-space indentation, UTF-8, LF line endings and a final newline.
-`python openapi/generate.py --fetch` SHALL download them from the developer portal's
+`uv run openapi/generate.py --fetch` SHALL download them from the developer portal's
 `/node/<node>/oas-download` URL, sending a portal page of that API as referer.
 
 #### Scenario: Fetch
-- **WHEN** `python openapi/generate.py --fetch` runs
+- **WHEN** `uv run openapi/generate.py --fetch` runs
 - **THEN** each spec file is rewritten in the normalised format and the spec version is printed
 
 ### Requirement: Pinned, verified generator
@@ -42,7 +42,7 @@ Markdown files and `py.typed`, and `digikey/v4/__init__.py` SHALL say that the f
 script twice on the same specs SHALL give byte-identical files.
 
 #### Scenario: Regenerate unchanged specs
-- **WHEN** `python openapi/generate.py` runs on a clean checkout
+- **WHEN** `uv run openapi/generate.py` runs on a clean checkout
 - **THEN** `git status` shows no change under `digikey/v4`
 
 ### Requirement: No hand edits

@@ -39,7 +39,7 @@ Rules for anyone changing this repository, human or AI agent. CI enforces most o
 uv sync --group dev                  # set up
 uv run pytest --cov                  # unit + replay tests
 uv run ruff check --fix . && uv run ruff format . && uv run mypy
-python openapi/generate.py           # regenerate digikey/v4 (Java 11+)
+uv run openapi/generate.py           # regenerate digikey/v4 (Java 11+)
 ```
 
 ## Adding a DigiKey API

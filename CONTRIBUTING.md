@@ -20,8 +20,8 @@ uv run ruff check --fix . && uv run ruff format . && uv run mypy
 needed):
 
 ```sh
-python openapi/generate.py          # from the committed specs
-python openapi/generate.py --fetch  # download the latest specs from DigiKey first
+uv run openapi/generate.py          # from the committed specs
+uv run openapi/generate.py --fetch  # download the latest specs from DigiKey first
 ```
 
 To support another DigiKey API, follow [openapi/README.md](openapi/README.md#adding-a-digikey-api).

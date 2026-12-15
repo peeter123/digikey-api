@@ -1,14 +1,19 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """Regenerate the DigiKey v4 clients in ``digikey/v4/`` from the committed specs.
 
 Usage::
 
-    python openapi/generate.py            # regenerate from openapi/specs/*.json
-    python openapi/generate.py --fetch    # download fresh specs first, then regenerate
+    uv run openapi/generate.py            # regenerate from openapi/specs/*.json
+    uv run openapi/generate.py --fetch    # download fresh specs first, then regenerate
 
 Requires Java 11+ on PATH. The pinned openapi-generator jar is downloaded once to
 ``.cache/`` and verified against a pinned SHA-256.
 
-Only the standard library is used, so this runs without installing the project.
+Only the standard library is used. The inline script metadata above makes ``uv run`` run it in an
+isolated environment, without installing the project.
 """
 
 from __future__ import annotations

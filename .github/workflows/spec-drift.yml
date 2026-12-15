@@ -25,7 +25,8 @@ jobs:
         with:
           path: .cache
           key: openapi-generator-${{ hashFiles('openapi/generate.py') }}
-      - run: python3 openapi/generate.py --fetch
+      - uses: astral-sh/setup-uv@v10.3.2  # no moving major tags; Dependabot bumps this
+      - run: uv run openapi/generate.py --fetch
       - id: pr
         uses: peter-evans/create-pull-request@v8
         with:

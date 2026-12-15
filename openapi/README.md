@@ -15,8 +15,8 @@ when DigiKey changed anything.
 ## Commands
 
 ```sh
-python openapi/generate.py           # regenerate from the committed specs (needs Java 11+)
-python openapi/generate.py --fetch   # download the latest specs first
+uv run openapi/generate.py           # regenerate from the committed specs (needs Java 11+)
+uv run openapi/generate.py --fetch   # download the latest specs first
 ```
 
 Specs come from the "Download Swagger File" button on the developer portal
@@ -33,6 +33,6 @@ pydantic models would reject every response that contains a value they do not kn
 
 1. Add an entry to `APIS` in `generate.py`: the portal node id (from the API's
    "Download Swagger File" link) and a portal page of that API.
-2. Run `python openapi/generate.py --fetch`.
+2. Run `uv run openapi/generate.py --fetch`.
 3. Add wrapper methods to `digikey/client.py` (and the base path in `DigikeyClient.__init__`).
 4. Add unit tests and, if possible, a replay test; document it in the README and CHANGELOG.

@@ -53,12 +53,13 @@ jobs:
         with:
           path: .cache
           key: openapi-generator-${{ hashFiles('openapi/generate.py') }}
-      - run: python3 openapi/generate.py
+      - uses: astral-sh/setup-uv@v10.3.2  # no moving major tags; Dependabot bumps this
+      - run: uv run openapi/generate.py
       - name: Compare with committed code
         run: |
           if [ -n "$(git status --porcelain -- digikey/v4)" ]; then
             git status --short -- digikey/v4
-            echo "::error::digikey/v4 does not match openapi/specs. Never edit it by hand; run 'python openapi/generate.py' and commit the result."
+            echo "::error::digikey/v4 does not match openapi/specs. Never edit it by hand; run 'uv run openapi/generate.py' and commit the result."
             exit 1
           fi
 
