@@ -67,6 +67,10 @@ target/
 # IDE
 .idea/
 
+# Local notes, never commit
+private/
+CLAUDE.local.md
+
 # Local secrets and state, never commit
 .mcp.json
 .env
