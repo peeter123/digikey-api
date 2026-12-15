@@ -38,7 +38,7 @@ jobs:
           fi
           awk -v h="$heading" '$0 == h {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > dist-notes.md
           cat dist-notes.md
-      - uses: astral-sh/setup-uv@v10.3.2  # no moving major tags; Dependabot bumps this
+      - uses: astral-sh/setup-uv@v10.4.2  # no moving major tags; Dependabot bumps this
       - run: uv build
       - run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@v7
