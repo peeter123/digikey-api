@@ -1,0 +1,89 @@
+# constitution: 2026-11-26
+schema: spec-driven
+
+context: |
+  digikey-api is a Python client library for DigiKey's v4 APIs (ProductSearch and OrderStatus), published on PyPI
+  for anyone who looks up parts, prices or orders from Python. The API clients in digikey/v4 are generated from
+  DigiKey's OpenAPI specs; a small hand-written layer (DigikeyClient, OAuth2 token providers, exceptions and the
+  1.x compatibility functions) sits on top. It is maintained with as little manual work as possible: CI, a weekly
+  live check, a weekly spec-drift check and tag-driven releases do the routine work.
+
+  This folder is its own git repo; its files never reference paths outside it. Nothing account-specific (client
+  ids, client secrets, tokens, DigiKey account numbers, customer or order data) may ship in code, tests, cassettes,
+  examples or docs; local notes belong in the git-ignored private/ folder only.
+
+  Safety: never call the real DigiKey API with credentials (live tests, recording cassettes), publish to PyPI or
+  TestPyPI, change GitHub repository settings, close or comment on issues and pull requests, commit, push, tag or
+  release without explicit user authorization. Downloading the public specs (openapi/generate.py --fetch) needs no
+  authorization. The standing exceptions are the planning-artifact commit and the per-group commit
+  below; they never extend to pushing. Released versions keep working: public API changes follow semver and get an
+  entry under "Unreleased" in CHANGELOG.md.
+
+  Never read or print .env, .mcp.json, token_storage*.json or DIGIKEY_*_CLIENT_SECRET values; scripts and tests
+  read them themselves. Tests use synthetic data; replay cassettes are scrubbed by tests/replay/conftest.py and
+  every new cassette diff is checked for credentials and personal data before it is committed.
+
+  Sources of truth, and how artifacts cite them:
+  - digikey-spec: the committed OpenAPI specs in openapi/specs/*.json (operation id and schema name).
+  - digikey-portal: a developer.digikey.com documentation page, with the date it was read.
+  - openapi-generator: openapi-generator 7.26.0, python generator (pinned in openapi/generate.py).
+  - replay-confirmed: a response recorded in a tests/replay cassette.
+  - derived: a value this project computes; every derived value names its inputs and is a pure, unit-tested
+    function.
+  Verify every external API against its pinned source, not memory.
+
+  Tooling: every tool runs through uv (versions locked in uv.lock) or uvx at an exact version; the uv-managed
+  .venv is the only environment, nothing is taken from PATH except Java 11+ for openapi/generate.py. Runtime code
+  prefers the standard library; a new runtime dependency needs a stated reason. Validation:
+  uv run pytest --cov; uv run ruff check .; uv run ruff format --check .; uv run mypy; check exit codes.
+  Generated files (digikey/v4/**) are never edited by hand: change openapi/generate.py or the specs and
+  regenerate. Parameters to generated methods are passed by keyword only.
+
+  Plain text only in names, messages and docs: no emoji.
+
+  Documentation: README.md is the entry point and describes the current state, with CONTRIBUTING.md,
+  openapi/README.md and CHANGELOG.md beside it. Every behaviour change updates the docs in the same task group;
+  superseded text is removed; no line-number citations.
+
+  Before a task group starts, uncommitted changes in openspec/changes/<change-id>/ get a commit of their own,
+  staged by explicit path: subject "Add planning artifacts for <change-id>" the first time, "Update planning
+  artifacts for <change-id>" after that, and a body that says what changed. This covers the start of apply and
+  changes made between groups; artifact edits made during a group go into that group's commit and are named in its
+  body.
+
+  Every task group gets its own commit, after its validation passes and its review is clean: its implementation
+  files and its tasks.md check-offs, staged by explicit path (never git add -A or git add .), leaving unrelated
+  working-tree changes unstaged and private/ ignored. Never batch groups, split a group across commits, amend an
+  earlier group's commit, or push. The message has an imperative subject line and a body that starts
+  "Group <n> of <change-id>:" and summarizes what the group delivered.
+
+rules:
+  proposal:
+    - State explicitly what is out of scope and which follow-up change covers it.
+    - Mark each external fact with its source tag (digikey-spec, digikey-portal, openapi-generator, replay-confirmed,
+      derived).
+    - State whether the change touches the public API, and the semver bump and CHANGELOG entry it needs.
+    - For new capability, name the existing tools, libraries or components that were checked, and why each is
+      used or not. Build new only when none fits.
+  design:
+    - Cite the source (file and function, or document) behind every decision that depends on an external API.
+    - Name the inputs of every derived value and where its pure function lives.
+  specs:
+    - Write scenarios that a unit test can check offline, or that name the live check explicitly; no scenario
+      depends on account-specific identifiers or credentials.
+  tasks:
+    - "Organize tasks into numbered groups (## 1., ## 2., ...) that can each be implemented and reviewed in a fresh session, relying only on the change artifacts and the repository."
+    - Size each task group as one coherent commit that leaves the repository consistent (the validation commands pass); do not add commit tasks, since the apply workflow commits each group.
+    - Update README.md, CONTRIBUTING.md, openapi/README.md and CHANGELOG.md in the group that changes behaviour;
+      never collect docs into a final group.
+    - Mark live steps with their required authorization, and put them in a final group.
+
+operations:
+  apply:
+    guidance:
+      - Read AGENTS.md before editing.
+      - Check git status first and preserve unrelated working-tree changes.
+      - Work one task group at a time, starting at the first group in tasks.md with unchecked tasks. tasks.md is the only progress state carried between sessions.
+      - Before each group, commit uncommitted changes to the change's planning artifacts first, as described in context.
+      - Check off completed tasks in tasks.md only after the validation commands pass.
+      - Commit each group as described in context; never push.
