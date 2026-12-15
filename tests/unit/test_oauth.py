@@ -281,9 +281,14 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def browser(*paths: str) -> tuple[Any, list[tuple[int, str]]]:
-    """Fake browser: after 'opening' the login page, DigiKey redirects to the callback URLs."""
+def browser(*paths: str) -> tuple[Any, list[tuple[int, str]], threading.Event]:
+    """Fake browser: after 'opening' the login page, DigiKey redirects to the callback URLs.
+
+    ``seen`` collects (status, body) per visit; ``done`` is set once every visit has been read, so tests wait
+    for it before checking ``seen``: the server can return before the browser thread has read its response.
+    """
     seen: list[tuple[int, str]] = []
+    done = threading.Event()
     context = ssl._create_unverified_context()
 
     def visit(url: str) -> None:
@@ -293,11 +298,18 @@ def browser(*paths: str) -> tuple[Any, list[tuple[int, str]]]:
         except urllib.error.HTTPError as e:
             seen.append((e.code, e.read().decode()))
 
+    def visit_all() -> None:
+        try:
+            for path in paths:
+                visit(path)
+        finally:
+            done.set()
+
     def open_browser(authorization_url: str) -> None:
         assert "response_type=code" in authorization_url
-        threading.Thread(target=lambda: [visit(p) for p in paths], daemon=True).start()
+        threading.Thread(target=visit_all, daemon=True).start()
 
-    return open_browser, seen
+    return open_browser, seen, done
 
 
 def callback_auth(tmp_path: Path, port: int, open_browser: Any, **kwargs: Any) -> AuthorizationCodeAuth:
@@ -315,11 +327,12 @@ def test_callback_server_receives_code(tmp_path: Path, mocked: Any) -> None:
     port = free_port()
     mocked.add_passthru(f"https://localhost:{port}")
     token_reply(mocked, "fresh", refresh="r")
-    open_browser, seen = browser(
+    open_browser, seen, done = browser(
         f"https://localhost:{port}/favicon.ico", f"https://localhost:{port}/digikey_callback?code=xyz"
     )
 
     assert callback_auth(tmp_path, port, open_browser).access_token() == "fresh"
+    assert done.wait(10)
     assert form(mocked.calls[0])["code"] == "xyz"
     assert form(mocked.calls[0])["redirect_uri"] == f"https://localhost:{port}/digikey_callback"
     assert seen[0][0] == 404
@@ -329,9 +342,10 @@ def test_callback_server_receives_code(tmp_path: Path, mocked: Any) -> None:
 
 def test_callback_server_reports_error(tmp_path: Path, mocked: Any) -> None:
     port = free_port()
-    open_browser, seen = browser(f"https://localhost:{port}/digikey_callback?error=access_denied")
+    open_browser, seen, done = browser(f"https://localhost:{port}/digikey_callback?error=access_denied")
     with pytest.raises(DigikeyAuthError, match="access_denied"):
         callback_auth(tmp_path, port, open_browser).access_token()
+    assert done.wait(10)
     assert seen[0][0] == 400
 
 
