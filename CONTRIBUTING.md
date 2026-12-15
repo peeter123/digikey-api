@@ -40,6 +40,10 @@ To support another DigiKey API, follow [openapi/README.md](openapi/README.md#add
   uv run pytest tests/replay --record-mode=rewrite
   ```
 
+  DigiKey's sandbox refuses client-credentials tokens, so record the OrderStatus tests with
+  `DIGIKEY_SANDBOX_AUTH_FLOW=authorization_code` (you log in once in the browser). Replay never requests a
+  token, whichever flow recorded the cassette.
+
   Tokens, client ids and secrets are scrubbed automatically. Review the cassette diff before committing:
   it must not contain credentials or personal data.
 * `tests/live`: smoke tests against the real API, run weekly by CI. Locally:

@@ -6,6 +6,10 @@ Re-record (needs both apps, see CONTRIBUTING.md)::
 
 Product data is recorded from production (public catalog data). Order data comes from the
 sandbox, which only returns dummy orders. Secrets and tokens are scrubbed before saving.
+
+DigiKey's sandbox refuses client-credentials tokens, so record the sandbox tests with
+``DIGIKEY_SANDBOX_AUTH_FLOW=authorization_code``. Replay never requests a token: it uses a fixed
+placeholder, so cassettes replay the same whichever flow recorded them.
 """
 
 from __future__ import annotations
@@ -63,22 +67,35 @@ def vcr_config() -> dict[str, Any]:
     }
 
 
-def _client(prefix: str, sandbox: bool) -> DigikeyClient:
+class ReplayToken:
+    """Token provider for replay: the recorded Authorization header is scrubbed, so any value matches."""
+
+    def access_token(self) -> str:
+        return REDACTED
+
+    def invalidate(self) -> None:
+        pass
+
+
+def _client(request: pytest.FixtureRequest, prefix: str, sandbox: bool) -> DigikeyClient:
+    recording = request.config.getoption("--record-mode") not in (None, "none")
+    auth: Any = (os.getenv(f"DIGIKEY_{prefix}_AUTH_FLOW") or "client_credentials") if recording else ReplayToken()
     # Real credentials are only needed when recording; replay works with any value.
     return DigikeyClient(
         os.getenv(f"DIGIKEY_{prefix}_CLIENT_ID") or "replay-client-id",
         os.getenv(f"DIGIKEY_{prefix}_CLIENT_SECRET") or "replay-client-secret",
         sandbox=sandbox,
+        auth=auth,
         locale_site="US",
         locale_currency="USD",
     )
 
 
 @pytest.fixture
-def prod() -> DigikeyClient:
-    return _client("PROD", sandbox=False)
+def prod(request: pytest.FixtureRequest) -> DigikeyClient:
+    return _client(request, "PROD", sandbox=False)
 
 
 @pytest.fixture
-def sandbox() -> DigikeyClient:
-    return _client("SANDBOX", sandbox=True)
+def sandbox(request: pytest.FixtureRequest) -> DigikeyClient:
+    return _client(request, "SANDBOX", sandbox=True)
