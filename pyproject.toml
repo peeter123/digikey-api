@@ -62,6 +62,11 @@ dev = [
 [tool.hatch.version]
 source = "vcs"
 
+# No "+g<hash>" local part: PyPI and TestPyPI reject it, which breaks the TestPyPI dry run from an untagged
+# commit. Tagged releases are unaffected.
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+
 [tool.hatch.build.targets.sdist]
 include = ["digikey", "openapi", "tests", "CHANGELOG.md"]
 
