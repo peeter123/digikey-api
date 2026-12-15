@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [2.0.0] - unreleased
+## [2.0.0] - 2026-12-15
 
 A rewrite on DigiKey's v4 APIs. See "Migrating from 1.x" in the README. If you need the v3 APIs,
 pin `digikey-api<2`. DigiKey no longer serves most of v3.
