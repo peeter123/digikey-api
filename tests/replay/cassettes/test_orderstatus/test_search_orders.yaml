@@ -1,0 +1,26 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Authorization:
+      - REDACTED
+      X-DIGIKEY-Client-Id:
+      - REDACTED
+      X-DIGIKEY-Locale-Currency:
+      - USD
+      X-DIGIKEY-Locale-Site:
+      - US
+    method: GET
+    uri: https://sandbox-api.digikey.com/orderstatus/v4/orders?StartDate=2024-01-01T00%3A00%3A00.000000&EndDate=2026-01-01T00%3A00%3A00.000000&PageSize=5
+  response:
+    body:
+      string: '{"TotalOrders":0,"Orders":[]}'
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

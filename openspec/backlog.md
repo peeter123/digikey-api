@@ -31,5 +31,6 @@ Ideas and follow-ups not started yet. Each item names who added it and when.
 
 ## Known gaps
 
-- No OrderStatus replay cassette: the sandbox app gets `403 The supplied client credentials are not authorized`
-  for client credentials. Record one when DigiKey's sandbox allows it. (agent, 2026-12-15)
+- The OrderStatus replay cassettes cover an empty search and a 404 only: the sandbox has no example orders, and
+  production orders would put personal data in the repo. The SalesOrder model is covered by the unit tests.
+  (agent, 2026-12-15)
