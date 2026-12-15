@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A library: keep the minimum versions in pyproject.toml and only move uv.lock, unless a new release
+    # falls outside the allowed range.
+    versioning-strategy: increase-if-necessary
     groups:
       dependencies:
         update-types: [minor, patch]
