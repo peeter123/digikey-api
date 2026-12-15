@@ -85,6 +85,10 @@ developer portal, or DigiKey answers `401 Invalid clientId. X-DIGIKEY-Client-Id 
 resource`. With `client_credentials` there is no logged-in user, so OrderStatus also needs
 `account_id=` (your DigiKey account number).
 
+DigiKey's sandbox currently refuses client credentials: the token request succeeds, but every API call
+answers `403 The supplied client credentials are not authorized to perform this request`. Use
+`auth="authorization_code"` (or `"authorization_code_manual"`) with `sandbox=True`.
+
 For the 3-legged flows, set the app's OAuth callback to `https://localhost:8139/digikey_callback`. The
 token is stored in `storage_path` (by default the user cache directory, e.g.
 `~/.cache/digikey-api`) and refreshed automatically, so you only log in again when the refresh token
