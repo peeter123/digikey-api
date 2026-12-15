@@ -8,10 +8,14 @@ They catch API changes the recorded cassettes cannot. Run locally with::
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
+from typing import TypeVar
 
 import pytest
 
-from digikey import DigikeyClient
+from digikey import DigikeyApiError, DigikeyClient
+
+T = TypeVar("T")
 
 pytestmark = [
     pytest.mark.live,
@@ -27,6 +31,16 @@ def client(prefix: str, sandbox: bool) -> DigikeyClient:
     return DigikeyClient(client_id, client_secret, sandbox=sandbox)
 
 
+def sandbox_call(call: Callable[[], T]) -> T:
+    """Run a sandbox call; skip when the sandbox refuses client-credentials tokens, as it does since 2026-12."""
+    try:
+        return call()
+    except DigikeyApiError as e:
+        if e.status == 403 and "client credentials are not authorized" in e.detail:
+            pytest.skip("DigiKey's sandbox refuses client-credentials tokens (403); it accepts authorization_code")
+        raise
+
+
 def test_production_product_search() -> None:
     prod = client("PROD", sandbox=False)
     found = prod.keyword_search("LM358")
@@ -37,8 +51,10 @@ def test_production_product_search() -> None:
 
 
 def test_sandbox_product_search() -> None:
-    assert client("SANDBOX", sandbox=True).keyword_search("LM358").products is not None
+    sandbox = client("SANDBOX", sandbox=True)
+    assert sandbox_call(lambda: sandbox.keyword_search("LM358")).products is not None
 
 
 def test_sandbox_order_history() -> None:
-    assert client("SANDBOX", sandbox=True).search_orders(page_size=1) is not None
+    sandbox = client("SANDBOX", sandbox=True)
+    assert sandbox_call(lambda: sandbox.search_orders(page_size=1)) is not None
