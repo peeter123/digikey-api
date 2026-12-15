@@ -33,7 +33,7 @@ dependencies = [
     "typing-extensions>=4.7.1",
     "urllib3>=2.1,<3",
     # hand-written layer
-    "cryptography>=42",
+    "cryptography>=51.0.1",
     "platformdirs>=3",
     "requests>=2.31",
 ]
